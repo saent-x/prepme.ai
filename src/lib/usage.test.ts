@@ -309,6 +309,17 @@ describe('the cost report', () => {
     expect(report.split[0].key).toBe('voiceOutput');
   });
 
+  it('counts fit checks in the spend without treating them as interviews', () => {
+    const withFit = buildCostReport([
+      ...rows,
+      row({ interviewId: null, kind: 'fit', model: 'gpt-6-luna', session: null, costMicros: 500 })
+    ]);
+    expect(withFit.interviews).toHaveLength(2);
+    expect(withFit.totals.total).toBe(report.totals.total + 500);
+    expect(withFit.totals.averagePerInterview).toBe(report.totals.averagePerInterview);
+    expect(withFit.split.find((s) => s.key === 'fit')?.micros).toBe(500);
+  });
+
   it('keeps the split equal to what was stored, even after a price change', () => {
     // Stored at half of what today's prices would give.
     const voice = row({ inputAudio: 1000, outputAudio: 1000, costMicros: 15_000 });
